@@ -11,7 +11,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
   src = fetchurl {
     url = "https://github.com/amzxyz/RIME-LMDG/releases/download/${finalAttrs.version}/wanxiang-lts-zh-hans.gram";
-    hash = "sha256-CfOZJLkaW1tR3RTaewxa+MyRKWQCDwYgCIX9Iu4SXNU=";
+    hash = "sha256-n1Ib22c81rddSMcglVtP3MwNzfdGveYFuBACblREii8=";
   };
 
   dontUnpack = true;
