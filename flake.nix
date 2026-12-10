@@ -14,7 +14,12 @@
         }
       );
       packages = forAllSystems (
-        system: nixpkgs.lib.filterAttrs (_: v: nixpkgs.lib.isDerivation v) self.legacyPackages.${system}
+        system:
+        nixpkgs.lib.filterAttrs (
+          _: value:
+          nixpkgs.lib.isDerivation value
+          || (nixpkgs.lib.isAttrs value && (value.recurseForDerivations or false))
+        ) self.legacyPackages.${system}
       );
       # nixosModules = import ./nixos-modules;
       homeModules = import ./home-modules { inherit self; };

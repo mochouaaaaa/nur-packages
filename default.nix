@@ -24,7 +24,6 @@ in
   inherit v2dat;
   jetbra-free = pkgs.callPackage ./pkgs/jetbra-free { };
   dns-rules = pkgs.callPackage ./pkgs/dns-rules { inherit v2dat; };
-  ty = pkgs.callPackage ./pkgs/ty.nix { };
   v2ray-geoip = pkgs.callPackage ./pkgs/v2ray-geoip.nix { };
   sub-store = pkgs.callPackage ./pkgs/sub-store.nix { };
 
