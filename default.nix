@@ -7,17 +7,9 @@
 #     nix-build -A mypackage
 
 {
-  flake_pkgs ? null,
+  pkgs ? import <nixpkgs> { },
 }:
 let
-  lock = builtins.fromJSON (builtins.readFile ./flake.lock);
-  nixpkgs_src = fetchTarball {
-    url = "https://github.com/NixOS/nixpkgs/archive/${lock.nodes.nixpkgs.locked.rev}.tar.gz";
-    sha256 = lock.nodes.nixpkgs.locked.narHash;
-  };
-
-  pkgs = if flake_pkgs == null then import nixpkgs_src { } else flake_pkgs;
-
   mkScope = attrs: pkgs.lib.recurseIntoAttrs attrs;
 
   v2dat = pkgs.callPackage ./pkgs/v2dat.nix { };
@@ -33,6 +25,8 @@ in
   jetbra-free = pkgs.callPackage ./pkgs/jetbra-free { };
   dns-rules = pkgs.callPackage ./pkgs/dns-rules { inherit v2dat; };
   ty = pkgs.callPackage ./pkgs/ty.nix { };
+  v2ray-geoip = pkgs.callPackage ./pkgs/v2ray-geoip.nix { };
+  sub-store = pkgs.callPackage ./pkgs/sub-store.nix { };
 
   # pot = pkgs25-05.callPackage ./pkgs/pot.nix { };
 
