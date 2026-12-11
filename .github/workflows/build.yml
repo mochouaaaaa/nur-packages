@@ -99,7 +99,7 @@ jobs:
         run: curl -XPOST "https://nur-update.nix-community.org/update?repo=${{ matrix.nurRepo }}"
 
       - name: Commit and Push changes
-        if: matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-latest' && github.event_name != 'pull_request' && github.ref_type == 'branch'
         run: |
           if [ ! -f update-message.log ]; then
             echo "Log file not found, skipping commit."
@@ -109,13 +109,20 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          git add pkgs
+          git add -- pkgs
 
           # 检查是否有实际变动，避免 git commit 报错
-          if git diff --cached --quiet; then
+          if git diff --cached --quiet -- pkgs; then
             echo "No actual changes in pkgs, skipping."
             exit 0
           fi
 
-          git commit -F update-message.log
-          git push --force
+          remote_ref=$(git ls-remote --exit-code origin "$GITHUB_REF")
+          remote_sha=${remote_ref%%$'\t'*}
+          if [ "$remote_sha" != "$(git rev-parse HEAD)" ]; then
+            echo "Remote branch changed during this run, skipping package updates."
+            exit 0
+          fi
+
+          git commit --only -F update-message.log -- pkgs
+          git push origin "HEAD:$GITHUB_REF"
