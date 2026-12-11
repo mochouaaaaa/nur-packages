@@ -11,6 +11,10 @@ on:
     # https://www.random.org/clock-times/?num=1&earliest=01%3A00&latest=08%3A00&interval=5&format=html&rnd=new
     - cron: "51 2 * * *"
   workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+
 jobs:
   tests:
     strategy:
@@ -126,3 +130,20 @@ jobs:
 
           git commit --only -F update-message.log -- pkgs
           git push origin "HEAD:$GITHUB_REF"
+
+      - name: Pin latest Cachix build
+        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && matrix.cachixName != '<YOUR_CACHIX_NAME>'
+        env:
+          CACHIX_CACHE: ${{ matrix.cachixName }}
+        run: |
+          cache_closure=$(nix-build ci.nix -A cacheClosure --no-out-link)
+          cachix push "$CACHIX_CACHE" "$cache_closure"
+
+          remote_ref=$(git ls-remote --exit-code origin "$GITHUB_REF")
+          remote_sha=${remote_ref%%$'\t'*}
+          if [ "$remote_sha" != "$(git rev-parse HEAD)" ]; then
+            echo "Remote branch changed during this run, skipping Cachix pin."
+            exit 0
+          fi
+
+          cachix pin "$CACHIX_CACHE" latest "$cache_closure" --keep-revisions 1

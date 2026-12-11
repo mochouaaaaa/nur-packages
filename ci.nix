@@ -72,4 +72,10 @@ rec {
 
   buildOutputs = concatMap outputsOf buildPkgs;
   cacheOutputs = concatMap outputsOf cachePkgs;
+  cacheClosure = pkgs.linkFarm "nur-cache" (
+    pkgs.lib.imap0 (index: path: {
+      name = toString index;
+      inherit path;
+    }) cacheOutputs
+  );
 }
