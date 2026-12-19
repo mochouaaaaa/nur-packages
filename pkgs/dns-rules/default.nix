@@ -10,11 +10,11 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "dns-rules";
-  version = "202612172205";
+  version = "202612182203";
 
   src = fetchurl {
     url = "https://github.com/Loyalsoldier/v2ray-rules-dat/releases/download/${finalAttrs.version}/geosite.dat";
-    hash = "sha256-MHTP39/RLN6CJF9N4UzB/8Es3sjmd+BWp/OqM8Etqr4="; # GEOSITE_HASH
+    hash = "sha256-wsoLQrJYncIk2zydftyYxySyfnKLVCB4ZqBok4OzoXQ="; # GEOSITE_HASH
   };
 
   geoip = fetchurl {
