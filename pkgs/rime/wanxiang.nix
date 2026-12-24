@@ -13,13 +13,13 @@ in
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "rime-wanxiang";
-  version = "18.4.1";
+  version = "18.4.2";
 
   src = fetchFromGitHub {
     owner = "amzxyz";
     repo = "rime_wanxiang";
     tag = "v" + finalAttrs.version;
-    hash = "sha256-5tkRvkAgElKTBv4RXB88FaNUxBRY9L3Y1FLBa1g6QiE=";
+    hash = "sha256-86WPlz/gz+4If8qI5uQaawz0lu+KIdCvE+P+8B6CRcY=";
   };
 
   installPhase = ''
