@@ -10,16 +10,16 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "dns-rules";
-  version = "202612232203";
+  version = "202612250714";
 
   src = fetchurl {
     url = "https://github.com/Loyalsoldier/v2ray-rules-dat/releases/download/${finalAttrs.version}/geosite.dat";
-    hash = "sha256-jNQAQsJY3zYcAmIW7IqVOsBvbwG+Gtz0M/IQCIKCiIY="; # GEOSITE_HASH
+    hash = "sha256-bhq6GTS1hxsyeWOfhlwlz7u3lIORYgpD7MqnQTDb75k="; # GEOSITE_HASH
   };
 
   geoip = fetchurl {
     url = "https://github.com/Loyalsoldier/v2ray-rules-dat/releases/download/${finalAttrs.version}/geoip.dat";
-    hash = "sha256-zP+vedPXbgR0699cmrwzzWkS9ooiiYq93zLIwGPw7u8="; # GEOIP_HASH
+    hash = "sha256-7i7vLjQO4ocp6yqBkp4g/EZiqYFR+JPxoEv0snVgb/w="; # GEOIP_HASH
   };
 
   nativeBuildInputs = [ v2dat ];
