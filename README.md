@@ -1,100 +1,120 @@
 # mochouaaaaa/nur-packages
 
-个人 [NUR](https://github.com/nix-community/NUR) 仓库，提供 Nix 包、overlay 和
-Home Manager 模块。
+A [NUR](https://github.com/nix-community/NUR) repository providing Nix packages and a Home Manager module for Sub-Store.
 
-## 包列表
+[![Build and populate cache](https://github.com/mochouaaaaa/nur-packages/actions/workflows/build.yml/badge.svg)](https://github.com/mochouaaaaa/nur-packages/actions/workflows/build.yml)
 
-| 属性路径                     | 用途                                                                                                                                              |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v2dat`                      | v2ray 数据文件工具                                                                                                                                |
-| `jetbra-free`                | JetBrains 插件服务                                                                                                                                |
-| `dns-rules`                  | DNS 规则集                                                                                                                                        |
-| `v2ray-geoip`                | v2ray GeoIP 数据                                                                                                                                  |
-| `sub-store`                  | Sub-Store 服务                                                                                                                                    |
-| `rime.lmdg`、`rime.wanxiang` | Rime 输入方案                                                                                                                                     |
-| `fonts.monaco`               | Monaco 字体                                                                                                                                       |
-| `kdeExtensions.*`            | KDE Plasma 扩展：`kde-control-station`、`kpple-menu`、`net-speed`、`plasma-darwer`、`applet-window-title`、`resources-monitor`、`thermal-monitor` |
+## Packages
 
-## Flake 使用
+| Attribute | Upstream / description |
+| --- | --- |
+| `dns-rules` | [Loyalsoldier/v2ray-rules-dat](https://github.com/Loyalsoldier/v2ray-rules-dat) rule sets |
+| `jetbra-free` | JetBrains plugin service |
+| `sub-store` | [Sub-Store](https://github.com/sub-store-org/Sub-Store) |
+| `v2dat` | [v2dat](https://github.com/urlesistiana/v2dat), a V2Ray data package utility |
+| `v2ray-geoip` | [v2fly/geoip](https://github.com/v2fly/geoip) |
+| `rime.lmdg` | [RIME-LMDG](https://github.com/amzxyz/RIME-LMDG) |
+| `rime.wanxiang` | [Rime Wanxiang](https://github.com/amzxyz/rime_wanxiang) |
+| `fonts.monaco` | Monaco Nerd Font |
+| `kdeExtensions.kde-control-station` | [KDE Control Station](https://github.com/EliverLara/kde-control-station) |
+| `kdeExtensions.kpple-menu` | [Kpple Menu](https://github.com/ChrTall/kppleMenu) |
+| `kdeExtensions.net-speed` | [Plasma NetSpeed](https://github.com/dfaust/plasma-applet-netspeed-widget) |
+| `kdeExtensions.plasma-darwer` | [Plasma Drawer](https://github.com/p-connor/plasma-drawer) |
+| `kdeExtensions.applet-window-title` | [Window Title applet](https://github.com/dhruv8sh/plasma6-window-title-applet) |
+| `kdeExtensions.resources-monitor` | [Resources Monitor](https://github.com/orblazer/plasma-applet-resources-monitor) |
+| `kdeExtensions.thermal-monitor` | [Thermal Monitor](https://github.com/olib14/thermalmonitor) |
 
-在系统 flake 的 `inputs` 中添加：
+## NUR
+
+Add the NUR flake input and its overlay to a NixOS configuration to access packages under `pkgs.nur.repos.mochouaaaaa`:
 
 ```nix
-inputs.nur.url = "github:mochouaaaaa/nur-packages";
+{
+  inputs.nur.url = "github:nix-community/NUR";
+}
 ```
 
-直接安装包，例如在 Home Manager 配置中：
+```nix
+{ inputs, pkgs, ... }:
+{
+  nixpkgs.overlays = [ inputs.nur.overlays.default ];
+
+  environment.systemPackages = [
+    pkgs.nur.repos.mochouaaaaa.sub-store
+    pkgs.nur.repos.mochouaaaaa.rime.wanxiang
+  ];
+}
+```
+
+## Flake
+
+Add this repository as a flake input:
+
+```nix
+{
+  inputs.my-nur.url = "github:mochouaaaaa/nur-packages";
+}
+```
+
+Access packages through `legacyPackages`:
 
 ```nix
 { inputs, pkgs, ... }:
 let
-  nur = inputs.nur.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+  nur = inputs.my-nur.legacyPackages.${pkgs.stdenv.hostPlatform.system};
 in
 {
   home.packages = [ nur.sub-store nur.rime.wanxiang nur.fonts.monaco ];
 }
 ```
 
-也可以通过 `nix profile install` 安装：
+Run or install an executable package directly:
 
 ```sh
+nix run github:mochouaaaaa/nur-packages#sub-store
 nix profile install github:mochouaaaaa/nur-packages#sub-store
 ```
 
-## Cachix 二进制缓存
+### Overlay
 
-添加缓存地址和公钥，Nix 会优先从缓存获取本仓库已构建的包：
+The flake exports `overlays.default`. Packages are available directly under `pkgs`:
 
 ```nix
+{ inputs, pkgs, ... }:
 {
-  nix.settings.substituters = [ "https://mochouaaaaa.cachix.org" ];
-  nix.settings.trusted-public-keys = [
-    "mochouaaaaa.cachix.org-1:/enIIKfFu959KLIDs0OOHBd9EjnMt53b62Jr2oatV34="
-  ];
+  nixpkgs.overlays = [ inputs.my-nur.overlays.default ];
+  environment.systemPackages = [ pkgs.sub-store pkgs.rime.wanxiang ];
 }
 ```
 
-NixOS 可将这段配置放入系统配置；启用 flakes 的 Home Manager 用户也可放入其 Nix
-配置。
+### Home Manager module
 
-## Home Manager：Sub-Store 服务
-
-本仓库导出 `homeModules.sub-store`。将模块加入 Home Manager 配置，并启用服务：
+`homeModules.sub-store` manages Sub-Store as a systemd user service on Linux:
 
 ```nix
 { inputs, ... }:
 {
-  imports = [ inputs.nur.homeModules.sub-store ];
+  imports = [ inputs.my-nur.homeModules.sub-store ];
 
   services.sub-store = {
     enable = true;
     host = "127.0.0.1";
     port = 3000;
-    # dataDirectory 默认为 ${config.xdg.stateHome}/sub-store
+    # Defaults to "${config.xdg.stateHome}/sub-store".
+    environment.SUB_STORE_BACKEND_SYNC_CRON = "0 0 * * *";
   };
 }
 ```
 
-`services.sub-store.environment` 可设置额外环境变量；例如：
+## Binary cache
+
+Add the Cachix substituter and public key to the Nix configuration:
 
 ```nix
-services.sub-store.environment.SUB_STORE_BACKEND_SYNC_CRON = "0 0 * * *";
+nix.settings = {
+  extra-substituters = [ "https://mochouaaaaa.cachix.org" ];
+  extra-trusted-public-keys = [
+    "mochouaaaaa.cachix.org-1:/enIIKfFu959KLIDs0OOHBd9EjnMt53b62Jr2oatV34="
+  ];
+};
 ```
-
-该模块要求 Linux 和 systemd user manager。
-
-## Overlay 使用
-
-不使用整个 NUR 包集时，可直接导入仓库根目录的 `overlay.nix`：
-
-```nix
-{ inputs, ... }:
-{
-  nixpkgs.overlays = [ (import inputs.nur) ];
-}
-```
-
-导入后可通过 `pkgs` 访问顶层包，例如
-`pkgs.sub-store`、`pkgs.v2dat`。分组包仍按属性路径访问，例如
-`pkgs.rime.wanxiang`。

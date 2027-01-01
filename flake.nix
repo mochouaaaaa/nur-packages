@@ -21,6 +21,7 @@
           || (nixpkgs.lib.isAttrs value && (value.recurseForDerivations or false))
         ) self.legacyPackages.${system}
       );
+      overlays.default = import ./overlay.nix;
       # nixosModules = import ./nixos-modules;
       homeModules = import ./home-modules { inherit self; };
       # darwinModules = import ./darwin-modules;

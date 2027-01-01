@@ -13,9 +13,28 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: build-${{ github.ref }}
+  group: build-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v32
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Lint GitHub Actions workflows
+        run: nix run nixpkgs#actionlint
+
   tests:
     strategy:
       matrix:
@@ -63,6 +82,10 @@ jobs:
         run: |
           nix profile add nixpkgs#nix-update nixpkgs#common-updater-scripts nixpkgs#nix-prefetch-git nixpkgs#prefetch-npm-deps nixpkgs#jq nixpkgs#nodejs nixpkgs#cachix
 
+      - name: Update nixpkgs flake input
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: nix flake update nixpkgs
+
       - name: Setup Python
         uses: actions/setup-python@v7
         with:
@@ -91,33 +114,27 @@ jobs:
             --option restrict-eval true \
             --option allow-import-from-derivation true \
             --drv-path --show-trace \
-            -I nixpkgs=$(nix-instantiate --find-file nixpkgs) \
-            -I $PWD
+            -I nixpkgs="$(nix-instantiate --find-file nixpkgs)" \
+            -I "$PWD"
 
       - name: Build nix packages
         run: nix shell -f '<nixpkgs>' nix-build-uncached -c nix-build-uncached ci.nix -A cacheOutputs
 
       - name: Trigger NUR update
         # Don't replace <YOUR_REPO_NAME> here!
-        if: ${{ matrix.nurRepo != '<YOUR_REPO_NAME>' }}
+        if: github.event_name != 'pull_request' && matrix.nurRepo != '<YOUR_REPO_NAME>'
         run: curl -XPOST "https://nur-update.nix-community.org/update?repo=${{ matrix.nurRepo }}"
 
-      - name: Commit and Push changes
+      - name: Commit and push package and flake updates
         if: matrix.os == 'ubuntu-latest' && github.event_name != 'pull_request' && github.ref_type == 'branch'
         run: |
-          if [ ! -f update-message.log ]; then
-            echo "Log file not found, skipping commit."
-            exit 0
-          fi
-
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          git add -- pkgs
+          git add -- pkgs flake.lock
 
-          # 检查是否有实际变动，避免 git commit 报错
-          if git diff --cached --quiet -- pkgs; then
-            echo "No actual changes in pkgs, skipping."
+          if git diff --cached --quiet -- pkgs flake.lock; then
+            echo "No package or flake lock changes, skipping."
             exit 0
           fi
 
@@ -128,7 +145,11 @@ jobs:
             exit 0
           fi
 
-          git commit --only -F update-message.log -- pkgs
+          if [ -f update-message.log ]; then
+            git commit --only -F update-message.log -- pkgs flake.lock
+          else
+            git commit --only -m "chore: update nixpkgs flake input" -- pkgs flake.lock
+          fi
           git push origin "HEAD:$GITHUB_REF"
 
       - name: Pin latest Cachix build
