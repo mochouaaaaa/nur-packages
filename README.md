@@ -87,7 +87,7 @@ The flake exports `overlays.default`. Packages are available directly under `pkg
 }
 ```
 
-### Home Manager module
+### Home Manager modules
 
 `homeModules.sub-store` manages Sub-Store as a systemd user service on Linux:
 
@@ -105,6 +105,24 @@ The flake exports `overlays.default`. Packages are available directly under `pkg
   };
 }
 ```
+
+`homeModules.kde-extensions` installs selected KDE Plasma extensions through
+`home.packages`:
+
+```nix
+{ inputs, ... }:
+{
+  imports = [ inputs.my-nur.homeModules.kde-extensions ];
+
+  kdeExtensions = {
+    kpple-menu.enable = true;
+    net-speed.enable = true;
+  };
+}
+```
+
+All extension options default to `false`. The available options match the
+`kdeExtensions` package attributes listed above.
 
 ## Binary cache
 
