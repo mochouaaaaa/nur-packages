@@ -124,6 +124,52 @@ The flake exports `overlays.default`. Packages are available directly under `pkg
 All extension options default to `false`. The available options match the
 `kdeExtensions` package attributes listed above.
 
+### NixOS module
+
+Import `nixosModules.mosdns` and configure MosDNS through structured plugin
+groups. The default load order is `rules → upstreams → cache-ecs → fallback
+→ sequences → query → filters → response → pre_sequence → UDP/TCP servers`.
+Use `services.mosdns.pluginOrder` to load selected groups first. Remaining groups follow in the default order. Plugins within a
+group keep their list order. Across modules, use `lib.mkBefore` or `lib.mkAfter`
+to order contributions to the same group.
+
+```nix
+{ inputs, ... }:
+{
+  imports = [ inputs.my-nur.nixosModules.mosdns ];
+
+  services.mosdns = {
+    enable = true;
+    listen = "127.0.0.1:5335";
+    pluginOrder = [ "upstreams" "sequences" ];
+    settings = {
+      upstreams = [
+        {
+          tag = "upstream";
+          type = "forward";
+          args.upstreams = [ { addr = "9.9.9.9"; } ];
+        }
+      ];
+      sequences = [
+        {
+          tag = "sequence";
+          type = "sequence";
+          args = [ { exec = "$upstream"; } ];
+        }
+      ];
+    };
+  };
+}
+```
+
+The UDP and TCP server plugins are generated automatically after the configured
+groups. Both listen on `services.mosdns.listen` and use the plugin tagged
+`sequence` as their entry point. To supply the complete list, including your
+own listeners, set `services.mosdns.settings.plugins` directly.
+
+`services.mosdns.package` defaults to `pkgs.mosdns`. Relative paths in the
+MosDNS configuration resolve under `/var/lib/mosdns`.
+
 ## Binary cache
 
 Add the Cachix substituter and public key to the Nix configuration:
