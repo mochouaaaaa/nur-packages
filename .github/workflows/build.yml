@@ -11,6 +11,11 @@ on:
     # https://www.random.org/clock-times/?num=1&earliest=01%3A00&latest=08%3A00&interval=5&format=html&rnd=new
     - cron: "51 2 * * *"
   workflow_dispatch:
+    inputs:
+      package:
+        description: "Package attribute to update (leave empty for all packages)"
+        type: string
+        required: false
 
 concurrency:
   group: build-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -86,7 +91,7 @@ jobs:
           nix profile add nixpkgs#nix-update nixpkgs#common-updater-scripts nixpkgs#nix-prefetch-git nixpkgs#prefetch-npm-deps nixpkgs#jq nixpkgs#nodejs nixpkgs#cachix
 
       - name: Update nixpkgs flake input
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && !inputs.package
         run: nix flake update nixpkgs
 
       - name: Setup Python
@@ -96,8 +101,11 @@ jobs:
 
       - name: Run nix-update
         run: |
-          python3 .github/scripts/update-nix.py
+          args=(--message-file "$RUNNER_TEMP/package-update-message")
+          if [[ -n "$PACKAGE" ]]; then args+=(-- "$PACKAGE"); fi
+          python3 .github/scripts/update-nix.py "${args[@]}"
         env:
+          PACKAGE: ${{ inputs.package }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Setup cachix
@@ -148,8 +156,8 @@ jobs:
             exit 0
           fi
 
-          if [ -f update-message.log ]; then
-            git commit --only -F update-message.log -- pkgs flake.lock
+          if ! git diff --cached --quiet -- pkgs; then
+            git commit --only -F "$RUNNER_TEMP/package-update-message" -- pkgs flake.lock
           else
             git commit --only -m "chore: update nixpkgs flake input" -- pkgs flake.lock
           fi
