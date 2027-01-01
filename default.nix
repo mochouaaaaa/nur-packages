@@ -10,41 +10,41 @@
   pkgs ? import <nixpkgs> { },
 }:
 let
-  mkScope = attrs: pkgs.lib.recurseIntoAttrs attrs;
+  inherit (pkgs) lib;
 
-  v2dat = pkgs.callPackage ./pkgs/v2dat.nix { };
-  lmdg = pkgs.callPackage ./pkgs/rime/lmdg { };
+  # A directory with default.nix is one package. Other directories are namespaces.
+  loadDirectory =
+    directory: parentScope:
+    let
+      scope = parentScope // packages;
+      callPackage = pkgs.newScope scope;
+      packages = lib.concatMapAttrs (
+        name: type:
+        let
+          path = directory + "/${name}";
+        in
+        if type == "directory" then
+          {
+            ${name} =
+              if builtins.pathExists (path + "/default.nix") then
+                callPackage path { }
+              else
+                lib.recurseIntoAttrs (loadDirectory path scope);
+          }
+        else if type == "regular" && lib.hasSuffix ".nix" name then
+          { ${lib.removeSuffix ".nix" name} = callPackage path { }; }
+        else
+          { }
+      ) (builtins.readDir directory);
+    in
+    packages;
+
+  # pot requires an older nixpkgs.
+  packages = removeAttrs (loadDirectory ./pkgs { }) [ "pot" ];
 in
-{
-  # The `lib`, `modules`, and `overlays` names are special
-  lib = import ./lib { inherit pkgs; }; # functions
-  modules = import ./modules; # NixOS modules
-  overlays = import ./overlays; # nixpkgs overlays
-
-  inherit v2dat;
-  jetbra-free = pkgs.callPackage ./pkgs/jetbra-free { };
-  dns-rules = pkgs.callPackage ./pkgs/dns-rules { inherit v2dat; };
-  v2ray-geoip = pkgs.callPackage ./pkgs/v2ray-geoip.nix { };
-  sub-store = pkgs.callPackage ./pkgs/sub-store.nix { };
-
-  # pot = pkgs25-05.callPackage ./pkgs/pot.nix { };
-
-  rime = mkScope {
-    inherit lmdg;
-    wanxiang = pkgs.callPackage ./pkgs/rime/wanxiang.nix { inherit lmdg; };
-  };
-
-  fonts = mkScope {
-    monaco = pkgs.callPackage ./pkgs/fonts/monaco.nix { };
-  };
-
-  kdeExtensions = mkScope {
-    kde-control-station = pkgs.callPackage ./pkgs/kdeExtensions/kde-control-station.nix { };
-    kpple-menu = pkgs.callPackage ./pkgs/kdeExtensions/kpple-menu.nix { };
-    net-speed = pkgs.callPackage ./pkgs/kdeExtensions/net-speed.nix { };
-    plasma-darwer = pkgs.callPackage ./pkgs/kdeExtensions/plasma-darwer.nix { };
-    applet-window-title = pkgs.callPackage ./pkgs/kdeExtensions/applet-window-title.nix { };
-    resources-monitor = pkgs.callPackage ./pkgs/kdeExtensions/resources-monitor.nix { };
-    thermal-monitor = pkgs.callPackage ./pkgs/kdeExtensions/thermal-monitor.nix { };
-  };
+packages
+// {
+  lib = import ./lib { inherit pkgs; };
+  modules = import ./modules;
+  overlays = import ./overlays;
 }
