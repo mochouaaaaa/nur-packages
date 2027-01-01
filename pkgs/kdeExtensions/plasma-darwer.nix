@@ -34,7 +34,6 @@ stdenvNoCC.mkDerivation rec {
 
   meta = {
     description = "A customizable fullscreen launcher widget for KDE Plasma ";
-    mainProgram = "plasma-darwer";
     homepage = "https://github.com/p-connor/plasma-drawer";
     platforms = lib.platforms.linux;
     license = lib.licenses.gpl2;

@@ -31,7 +31,6 @@ stdenvNoCC.mkDerivation rec {
 
   meta = {
     description = "Plasma 5 widget that displays the currently used network bandwidth ";
-    mainProgram = "net-speed";
     homepage = "https://github.com/dfaust/plasma-applet-netspeed-widget";
     platforms = lib.platforms.linux;
     license = lib.licenses.gpl2;

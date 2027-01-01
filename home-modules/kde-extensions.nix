@@ -1,5 +1,10 @@
 { self }:
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   packages = self.legacyPackages.${pkgs.stdenv.hostPlatform.system}.kdeExtensions;
   cfg = config.kdeExtensions;
@@ -8,11 +13,9 @@ let
   );
 in
 {
-  options.kdeExtensions = lib.mapAttrs (
-    name: _: {
-      enable = lib.mkEnableOption "the ${name} KDE Plasma extension";
-    }
-  ) packages;
+  options.kdeExtensions = lib.mapAttrs (name: _: {
+    enable = lib.mkEnableOption "the ${name} KDE Plasma extension";
+  }) packages;
 
   config.home.packages = enabledPackages;
 }

@@ -34,7 +34,6 @@ stdenvNoCC.mkDerivation rec {
 
   meta = {
     description = "Plasma 6 Window Title applet ";
-    mainProgram = "applet-window-title";
     homepage = "https://github.com/dhruv8sh/plasma6-window-title-applet";
     platforms = lib.platforms.linux;
     license = lib.licenses.gpl2;

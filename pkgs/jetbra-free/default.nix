@@ -28,7 +28,7 @@ buildGoModule {
   doCheck = false;
 
   meta = with lib; {
-    description = "jetbra-free";
+    description = "Local web application for generating JetBrains IDE license keys";
     license = licenses.mit;
     platforms = platforms.unix;
     mainProgram = "jetbra-free";

@@ -28,11 +28,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   passthru.updateScript = ./update.sh;
 
   meta = {
-    description = "fcitx5扩展词库/Rime全局带声调词库，最全声调标注工具链，Rime语法模型：LMDG - Language, Model, Dictionary, Grammar";
+    description = "Rime dictionaries, tone-marked vocabulary, and language models from LMDG";
     homepage = "https://github.com/amzxyz/RIME-LMDG";
     changelog = "https://github.com/amzxyz/RIME-LMDG/releases/tag/${finalAttrs.version}";
-    license = lib.licenses.cc-by-40;
-    # maintainers = with lib.maintainers; [ rc-zb ];
     platforms = lib.platforms.all;
   };
 

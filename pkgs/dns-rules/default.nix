@@ -43,11 +43,10 @@ stdenv.mkDerivation (finalAttrs: {
   passthru.updateScript = ./update.sh;
 
   meta = {
-    description = "dns-rules";
+    description = "Selected V2Ray geosite and geoip rules converted for mosdns";
     homepage = "https://github.com/Loyalsoldier/v2ray-rules-dat/";
     license = lib.licenses.gpl3;
     platforms = lib.platforms.all;
-    mainProgram = "dns-rules";
   };
 
 })

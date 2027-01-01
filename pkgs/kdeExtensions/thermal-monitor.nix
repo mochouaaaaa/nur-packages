@@ -31,7 +31,6 @@ stdenvNoCC.mkDerivation rec {
 
   meta = {
     description = "A KDE Plasmoid for showing system temperatures ";
-    mainProgram = "thermal-monitor";
     homepage = "https://github.com/olib14/thermalmonitor";
     platforms = lib.platforms.linux;
     license = lib.licenses.mit;

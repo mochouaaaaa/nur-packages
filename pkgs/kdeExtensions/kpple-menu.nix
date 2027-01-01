@@ -32,7 +32,6 @@ stdenvNoCC.mkDerivation rec {
 
   meta = {
     description = "The Kpple menu is the drop-down menu of Kpple OS. ";
-    mainProgram = "kppleMenu";
     homepage = "https://github.com/ChrTall/kppleMenu";
     platforms = lib.platforms.linux;
     license = lib.licenses.gpl2;

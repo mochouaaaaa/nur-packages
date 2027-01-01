@@ -38,7 +38,6 @@ stdenvNoCC.mkDerivation rec {
 
   meta = {
     description = "Plasmoid for monitoring CPU, memory, network traffic, GPUs and disks IO. ";
-    mainProgram = "resources-monitor";
     homepage = "https://github.com/orblazer/plasma-applet-resources-monitor";
     platforms = lib.platforms.linux;
     license = lib.licenses.gpl3;

@@ -1,4 +1,5 @@
 {
+  lib,
   stdenv,
   fetchzip,
 }:
@@ -23,6 +24,10 @@ let
 in
 stdenv.mkDerivation {
   name = "monaco-nerd-font";
+  meta = {
+    description = "Monaco fonts with Nerd Font glyphs and Fira Code ligatures";
+    platforms = lib.platforms.all;
+  };
   srcs = [
     MonacoNerdFont
     MonacoNerdFontMono

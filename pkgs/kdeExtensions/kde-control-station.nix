@@ -42,7 +42,6 @@ stdenvNoCC.mkDerivation {
 
   meta = {
     description = "A beautiful and modern configuration center for KDE inspired by MacOS! ";
-    mainProgram = "kde-control-station";
     homepage = "https://github.com/EliverLara/kde-control-station";
     platforms = lib.platforms.linux;
     license = lib.licenses.gpl3;
