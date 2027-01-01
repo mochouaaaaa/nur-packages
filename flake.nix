@@ -7,12 +7,15 @@
       forAllSystems = nixpkgs.lib.genAttrs nixpkgs.lib.systems.flakeExposed;
     in
     {
+      formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt-tree);
+
       legacyPackages = forAllSystems (
         system:
         import ./default.nix {
           pkgs = import nixpkgs { inherit system; };
         }
       );
+
       packages = forAllSystems (
         system:
         nixpkgs.lib.filterAttrs (
