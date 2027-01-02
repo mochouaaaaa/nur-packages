@@ -89,6 +89,53 @@ The flake exports `overlays.default`. Packages are available directly under `pkg
 
 ### Home Manager modules
 
+Import `homeModules.winc` to install Winc and use an existing configuration
+directory, including keyboard shortcuts in `config.json` and files under `shell/`.
+
+```nix
+{ config, inputs, ... }:
+{
+  imports = [ inputs.my-nur.homeModules.winc ];
+
+  programs.winc = {
+    enable = true;
+    configDirectory = "${config.home.homeDirectory}/dotfiles/winc";
+  };
+}
+```
+
+An absolute string links the live directory at `$XDG_CONFIG_HOME/winc`. Edits
+made in Winc are saved to that directory. If your files already live at
+`$XDG_CONFIG_HOME/winc`, setting only `enable = true` uses them in place.
+
+For configuration tracked alongside your flake, use `configDirectory = ./winc;`
+to deploy the directory recursively from the Nix store. To generate just
+`config.json`, set `programs.winc.settings` instead.
+
+To keep shortcut bindings in a separate JSON file, load that file as the
+value of `keyboard.shortcuts` in your Home Manager configuration:
+
+```nix
+programs.winc = {
+  enable = true;
+  settings = {
+    keyboard.keymap = "vscode";
+    keyboard.shortcuts = builtins.fromJSON (builtins.readFile ./shortcuts.json);
+    format.onSave = true;
+  };
+};
+```
+
+Here `shortcuts.json` contains the action-to-bindings map. Home Manager
+writes the combined settings to `winc/config.json`.
+
+```json
+{
+  "addCursorAbove": ["shift+alt+up", "alt+meta+up"],
+  "addCursorBelow": ["shift+alt+down", "alt+meta+down"]
+}
+```
+
 `homeModules.sub-store` manages Sub-Store as a systemd user service on Linux:
 
 ```nix
